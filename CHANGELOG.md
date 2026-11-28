@@ -1,6 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.0] - 2026-11-28
+
+First stable release. From `1.0.0` the library follows Semantic Versioning
+under the policy in
+[`docs/versioning.md`](https://github.com/bernhardberger/tvheadend-htsp-kotlin/blob/v1.0.0/docs/versioning.md).
+Compared with `1.0.0-rc.2`, it adds the HTSP 45 repeat flag and the HTSP 46
+typed programme artwork and requests HTSP 46 by default. Callers compiled
+against `1.0.0-rc.2` keep linking.
 
 - `HtspEvent.isRepeat` reports the event flag `isRepeat` that Tvheadend sends
   next to `isNew` from HTSP 45
