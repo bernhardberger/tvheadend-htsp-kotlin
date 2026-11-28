@@ -1,26 +1,25 @@
 # Versioning and compatibility
 
 The current immutable release coordinate is
-`at.bernhardberger.tvheadend:htsp:1.0.0-rc.2`, the second release candidate of
-`1.0.0`. It fixes one connection-teardown race and leaves the public API of
-`1.0.0-rc.1` unchanged. Like every pre-release it makes no
-compatibility promise toward later pre-releases or `1.0.0`. Published release
-bytes are immutable and must never be replaced.
+`at.bernhardberger.tvheadend:htsp:1.0.0`, the first stable release. It adds the
+HTSP 45 repeat flag and the HTSP 46 typed programme artwork to `1.0.0-rc.2`,
+whose compiled callers keep linking. From `1.0.0` the stable 1.x policy below
+applies. Published release bytes are immutable and must never be replaced.
 
-The `1.0.0-rc.2` coordinate is available from
-[Maven Central](https://central.sonatype.com/artifact/at.bernhardberger.tvheadend/htsp/1.0.0-rc.2),
-with its [repository files](https://repo1.maven.org/maven2/at/bernhardberger/tvheadend/htsp/1.0.0-rc.2/)
+The `1.0.0` coordinate is available from
+[Maven Central](https://central.sonatype.com/artifact/at.bernhardberger.tvheadend/htsp/1.0.0),
+with its [repository files](https://repo1.maven.org/maven2/at/bernhardberger/tvheadend/htsp/1.0.0/)
 available directly. Publication and availability remain independently verified
 external state for every release.
 
-The [exact-tag release workflow](https://github.com/bernhardberger/tvheadend-htsp-kotlin/actions/runs/43601587879)
-passed on `4c67af9037bb5d854b5175dcf27e9ecf7b4f2b28`, verifying all 20 signed and
+The [exact-tag release workflow](https://github.com/bernhardberger/tvheadend-htsp-kotlin/actions/runs/46179476510)
+passed on `409ca14138b665039e31550a709aa6c946eb4a83`, verifying all 20 signed and
 checksummed Central members and both
-[GitHub prerelease assets](https://github.com/bernhardberger/tvheadend-htsp-kotlin/releases/tag/v1.0.0-rc.2).
+[GitHub release assets](https://github.com/bernhardberger/tvheadend-htsp-kotlin/releases/tag/v1.0.0).
 The public manifest identifies that commit and the dedicated signing fingerprint
 `EAB02E488E7B944EAA6D65814BF0412FD2A3B741`. A separate public Central JAR download
-on 2026-11-14 matched its manifest SHA-256:
-`6f01e013a0230a103dd8293a536a817e7ecfd2699421511543a5a886c50eafa3`.
+on 2026-11-28 matched its manifest SHA-256:
+`72bb46c9481a938ecfce1c5fa2b8d37f3dd1d851b2cf428bc1577494d5d12686`.
 
 ## HTSP protocol coverage
 

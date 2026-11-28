@@ -57,17 +57,17 @@ At runtime the artifact needs only the Kotlin standard library and
 ## Installation
 
 The library is on
-[Maven Central](https://central.sonatype.com/artifact/at.bernhardberger.tvheadend/htsp/1.0.0-rc.2)
-as `at.bernhardberger.tvheadend:htsp:1.0.0-rc.2`:
+[Maven Central](https://central.sonatype.com/artifact/at.bernhardberger.tvheadend/htsp/1.0.0)
+as `at.bernhardberger.tvheadend:htsp:1.0.0`:
 
 ```kotlin
 dependencies {
-    implementation("at.bernhardberger.tvheadend:htsp:1.0.0-rc.2")
+    implementation("at.bernhardberger.tvheadend:htsp:1.0.0")
 }
 ```
 
-`1.0.0-rc.2` is a pre-release of `1.0.0`, and its API may still change before
-the final release. See [versioning and compatibility](docs/versioning.md) and
+`1.0.0` is the first stable release; from it the library follows Semantic
+Versioning. See [versioning and compatibility](docs/versioning.md) and
 the [change history](CHANGELOG.md).
 
 ## Quick start
