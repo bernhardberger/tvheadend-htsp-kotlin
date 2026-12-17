@@ -26,7 +26,7 @@ dependencyResolutionManagement {
             url = checkoutLocalRepository.toUri()
             content {
                 includeGroup("at.bernhardberger.tvheadend")
-                notForConfigurations("rc2BaselineCompileClasspath")
+                notForConfigurations("rc2BaselineCompileClasspath", "stableBaselineCompileClasspath")
             }
         }
         // Only the old consumer's compilation may use the released library.
@@ -35,7 +35,7 @@ dependencyResolutionManagement {
             name = "htspCompatibilityBaseline"
             content {
                 includeModule("at.bernhardberger.tvheadend", "htsp")
-                onlyForConfigurations("rc2BaselineCompileClasspath")
+                onlyForConfigurations("rc2BaselineCompileClasspath", "stableBaselineCompileClasspath")
             }
         }
         mavenCentral {

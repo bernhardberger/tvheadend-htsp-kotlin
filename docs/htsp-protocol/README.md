@@ -1,8 +1,25 @@
 # HTSP protocol reference
 
 This directory contains protocol reference notes for the hand-maintained HTSP
-surface. The typed surface was reviewed against Tvheadend revision
-`1aa41209fd3f87da65af7deb533d87ab48745ff3`, which reports HTSP v46.
+surface. The latest review covers Tvheadend revision
+`1d8e8b9092776795221f4f5e6cac024c15129678`, which reports HTSP v46.
+For reproducibility, older line references marked “pinned” below still refer
+to the previous pin, `1aa41209fd3f87da65af7deb533d87ab48745ff3`.
+
+## Optional subscription descriptors
+
+At `1d8e8b90`, `src/htsp_server.c:4400–4452` adds six optional fields to
+`subscriptionStart.streams` without a protocol version check. Read the
+fields when present, even on an older negotiated version. A v46 server can
+also predate the change.
+
+- `component_tag` identifies a DVB component. Zero is a valid tag.
+- `subtitling_type` distinguishes normal and hard-of-hearing DVB subtitles.
+- `teletext_initial_page` belongs to the full service. `teletext_page` and
+  `teletext_type` describe an extracted subtitle page (2 for subtitles,
+  5 for hard-of-hearing subtitles).
+- `receiver_mix` is set to 1 for supplementary audio that needs the main
+  soundtrack. Its absence gives no information about mixing.
 
 ## Artifacts
 
@@ -23,7 +40,7 @@ reporting a lower version are rejected before authentication with
 Callers may explicitly request another version at or above 36. Servers at
 v36–v45 omit newer fields; these observations remain nullable rather than being
 invented by the client. The typed surface's coverage ceiling is Tvheadend master at
-`1aa41209f`, which reports HTSP v46. v44 adds only `feAbsoluteSNR` and
+`1d8e8b909`, which reports HTSP v46. v44 adds only `feAbsoluteSNR` and
 `feAbsoluteSignal` on `signalStatus`; both are decoded as optional fields.
 The server emits them according to the frontend's signal scale, not the
 negotiated version (pinned `src/htsp_server.c:4542-4549` has no version

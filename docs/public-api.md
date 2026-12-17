@@ -559,6 +559,10 @@ the checksum-pinned published `1.0.0-rc.2` JAR, and `Rc2BinaryCompatibilityTest`
 runs its unchanged call sites against the staged candidate, covering both
 default-argument masks and preservation of the repeat flag and artwork. The
 baseline dependency is compile-only and cannot enter the test runtime classpath.
+For `HtspSubscriptionStream`, `consumer-contract/src/stableBaseline` compiles
+against the published `1.0.0` JAR. The same test exercises the old constructor
+and `copy` calls with the new library and checks that copying preserves the
+stream descriptors.
 
 ## Argument validation and lifecycle calls
 

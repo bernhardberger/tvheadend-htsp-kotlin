@@ -91,17 +91,45 @@ class HtspServerMessageTest {
     }
 
     @Test
-    fun streamRdsUecpIsAStrictOptionalIntegerFlag() {
+    fun streamAudioFlagsAreOptionalIntegers() {
         val fixture = minimalFixture("subscriptionStart")
         fun fields(value: Map<String, Any?>): Map<String, Any?> = fixture +
             ("streams" to listOf(mapOf("index" to 1L, "type" to "MPEG2AUDIO") + value))
-        listOf(null, false, true).forEach { expected ->
-            val flag = expected?.let { mapOf("rds_uecp" to if (it) 1L else 0L) } ?: emptyMap()
-            val message = decodeMessage(fields(flag)) as HtspSubscriptionStartMessage
-            assertEquals(expected, checkNotNull(message.streams).single().rdsUecp)
+        listOf(null to false, false to true, true to null).forEach { (rds, receiverMix) ->
+            val flag = rds?.let { mapOf("rds_uecp" to if (it) 1L else 0L) } ?: emptyMap()
+            val mix = receiverMix?.let { mapOf("receiver_mix" to if (it) 1L else 0L) } ?: emptyMap()
+            val stream = (decodeMessage(fields(flag + mix)) as HtspSubscriptionStartMessage).streams!!.single()
+            assertEquals(rds, stream.rdsUecp)
+            assertEquals(receiverMix, stream.receiverMix)
         }
+        val nonzero = decodeMessage(fields(mapOf("receiver_mix" to 2L))) as HtspSubscriptionStartMessage
+        assertEquals(true, nonzero.streams!!.single().receiverMix)
         listOf(null, true, "1").forEach { malformed ->
             assertMalformed(fields(mapOf("rds_uecp" to malformed)))
+            assertMalformed(fields(mapOf("receiver_mix" to malformed)))
+        }
+    }
+
+    @Test
+    fun subscriptionStartPreservesOptionalDvbAndTeletextDescriptors() {
+        fun fields(vararg streams: Map<String, Any?>) = minimalFixture("subscriptionStart") +
+            ("streams" to streams.mapIndexed { index, stream -> stream + ("index" to index.toLong()) })
+        val message = decodeMessage(fields(
+            mapOf("type" to "DVBSUB", "component_tag" to 0L, "subtitling_type" to 0x24L),
+            mapOf("type" to "TELETEXT", "teletext_initial_page" to 100L),
+            mapOf("type" to "TEXTSUB", "teletext_page" to 888L, "teletext_type" to 5L),
+            mapOf("type" to "TEXTSUB"),
+        )) as HtspSubscriptionStartMessage
+        val (dvb, service, text, legacy) = message.streams!!
+        assertEquals(null, legacy.componentTag)
+        assertEquals(0L, dvb.componentTag)
+        assertEquals(0x24L, dvb.subtitlingType)
+        assertEquals(100L, service.teletextInitialPage)
+        assertEquals(888L, text.teletextPage)
+        assertEquals(5L, text.teletextType)
+        assertEquals(legacy, text.copy(streamIndex = legacy.streamIndex, teletextType = null, teletextPage = null))
+        for (key in listOf("component_tag", "subtitling_type", "teletext_initial_page", "teletext_page", "teletext_type")) {
+            assertMalformed(fields(mapOf("type" to "TEXTSUB", key to -1L)))
         }
     }
 

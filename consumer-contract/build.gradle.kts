@@ -33,6 +33,7 @@ val htspVersion = Regex("""(?m)^version = "([^"]+)"[ \t]*$""")
 // Compile these call sites against the immutable release, then execute their
 // unchanged bytecode against the staged candidate on the ordinary test classpath.
 val baseline = sourceSets.create("rc2Baseline")
+val stableBaseline = sourceSets.create("stableBaseline")
 
 dependencies {
     implementation(libs.htsp) {
@@ -42,28 +43,36 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
     add(baseline.compileOnlyConfigurationName, "at.bernhardberger.tvheadend:htsp:1.0.0-rc.2")
     testImplementation(baseline.output)
+    add(stableBaseline.compileOnlyConfigurationName, "at.bernhardberger.tvheadend:htsp:1.0.0")
+    testImplementation(stableBaseline.output)
 }
 
-val baselineClasspath = configurations.named(baseline.compileClasspathConfigurationName)
-val verifyBaselineArtifact = tasks.register("verifyBaselineArtifact") {
-    group = "verification"
-    description = "Verifies that legacy call sites compile against the immutable rc.2 release."
-    inputs.files(baselineClasspath)
-    doLast {
-        val baselineJar = inputs.files.single { it.name == "htsp-1.0.0-rc.2.jar" }
-        val digest = HexFormat.of().formatHex(
-            MessageDigest.getInstance("SHA-256").digest(baselineJar.readBytes()),
-        )
-        // Published SHA-256 recorded in docs/versioning.md, not a locally staged build.
-        check(digest == "6f01e013a0230a103dd8293a536a817e7ecfd2699421511543a5a886c50eafa3") {
-            "The compatibility baseline is not the published 1.0.0-rc.2 JAR"
+fun verifyBaseline(source: SourceSet, release: String, sha256: String, taskName: String) {
+    val baselineClasspath = configurations.named(source.compileClasspathConfigurationName)
+    val verify = tasks.register(taskName) {
+        group = "verification"
+        description = "Verifies that legacy call sites compile against the immutable $release release."
+        inputs.files(baselineClasspath)
+        doLast {
+            val baselineJar = inputs.files.single { it.name == "htsp-$release.jar" }
+            val digest = HexFormat.of().formatHex(
+                MessageDigest.getInstance("SHA-256").digest(baselineJar.readBytes()),
+            )
+            check(digest == sha256) { "The compatibility baseline is not the published $release JAR" }
         }
     }
+    tasks.named(source.getCompileTaskName("kotlin")) { dependsOn(verify) }
 }
 
-tasks.named(baseline.getCompileTaskName("kotlin")) {
-    dependsOn(verifyBaselineArtifact)
-}
+// Published SHA-256 values recorded in docs/versioning.md.
+verifyBaseline(
+    baseline, "1.0.0-rc.2", "6f01e013a0230a103dd8293a536a817e7ecfd2699421511543a5a886c50eafa3",
+    "verifyBaselineArtifact",
+)
+verifyBaseline(
+    stableBaseline, "1.0.0", "72bb46c9481a938ecfce1c5fa2b8d37f3dd1d851b2cf428bc1577494d5d12686",
+    "verifyStableBaselineArtifact",
+)
 
 tasks.withType<JavaCompile>().configureEach {
     options.release.set(17)

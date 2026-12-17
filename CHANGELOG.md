@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0] - 2026-12-17
+
+- `HtspSubscriptionStream` now reports the DVB component tag, DVB subtitle
+  type, teletext initial page, subtitle page and teletext type. `receiverMix`
+  identifies audio that needs mixing with the main soundtrack. All six fields
+  are nullable. Tvheadend added them without changing the HTSP version.
+  Existing 1.0 binaries can still construct and copy stream descriptors.
+
 ## [1.0.0] - 2026-11-28
 
 First stable release. From `1.0.0` the library follows Semantic Versioning

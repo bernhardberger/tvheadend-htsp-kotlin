@@ -48,7 +48,7 @@ dokka {
 }
 
 group = "at.bernhardberger.tvheadend"
-version = "1.0.0"
+version = "1.1.0"
 
 val releaseVersion = version.toString().removeSuffix("-SNAPSHOT")
 val allowedPublicationVersions = setOf(

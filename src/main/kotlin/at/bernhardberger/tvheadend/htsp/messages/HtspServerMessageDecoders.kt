@@ -244,6 +244,9 @@ private fun decodeSubscriptionStream(fields: Map<*, *>, clock: HtspTimestampCloc
             aspectNumerator = optionalU32("aspect_num"), aspectDenominator = optionalU32("aspect_den"),
             audioType = optionalU32("audio_type"), audioVersion = optionalU32("audio_version"),
             channelCount = optionalU32("channels"), sampleRateIndex = optionalU32("rate"), rdsUecp = optionalFlag("rds_uecp"),
+            componentTag = optionalU32("component_tag"), subtitlingType = optionalU32("subtitling_type"),
+            teletextInitialPage = optionalU32("teletext_initial_page"), teletextPage = optionalU32("teletext_page"),
+            teletextType = optionalU32("teletext_type"), receiverMix = optionalFlag("receiver_mix"),
         )
     }
 

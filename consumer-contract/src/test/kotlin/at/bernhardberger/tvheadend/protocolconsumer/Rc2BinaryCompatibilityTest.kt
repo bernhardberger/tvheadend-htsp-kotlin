@@ -14,6 +14,17 @@ import org.junit.jupiter.api.Test
 
 class Rc2BinaryCompatibilityTest {
     @Test
+    fun `1_0 stream constructor and copy link and retain newer fields`() {
+        val original = StableStreamConsumer.stream()
+        assertNull(original.receiverMix)
+        val enriched = original.copy(
+            componentTag = 0, subtitlingType = 32, teletextInitialPage = 100,
+            teletextPage = 888, teletextType = 5, receiverMix = true,
+        )
+        assertEquals(enriched.copy(language = "deu"), StableStreamConsumer.rename(enriched))
+    }
+
+    @Test
     fun `rc 2 constructors link and default the repeat flag and all new artwork to absent`() {
         val event = Rc2Consumer.event()
         val broadcast = Rc2Consumer.broadcast()

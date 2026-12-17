@@ -118,7 +118,8 @@ public data class HtspQueueStatusMessage(
  * @property channelCount number of audio channels (`channels`); `null` for non-audio streams or when the server omitted it
  * @property sampleRateIndex audio sampling-frequency index (`rate`), the server's MPEG-4 style index rather than hertz; `null` when the server omitted it
  */
-public data class HtspSubscriptionStream(
+@ConsistentCopyVisibility
+public data class HtspSubscriptionStream private constructor(
     public val streamIndex: Long,
     public val streamType: String,
     public val language: String?,
@@ -136,7 +137,76 @@ public data class HtspSubscriptionStream(
     public val sampleRateIndex: Long?,
     /** HTSP `rds_uecp`: optional 0/1 RDS UECP flag (pinned htsp_server.c:4386). */
     public val rdsUecp: Boolean?,
+    /** DVB component tag, including zero when explicitly signalled. */
+    public val componentTag: Long?,
+    /** DVB subtitling descriptor type, including the hard-of-hearing variants. */
+    public val subtitlingType: Long?,
+    /** Initial page number of a full teletext service. */
+    public val teletextInitialPage: Long?,
+    /** Page number of a teletext subtitle stream. */
+    public val teletextPage: Long?,
+    /** Teletext descriptor type: 2 for subtitles, 5 for hard-of-hearing subtitles. */
+    public val teletextType: Long?,
+    /** True when the receiver must mix this audio with the main audio. Null if omitted. */
+    public val receiverMix: Boolean?,
+    private val evolution: Unit,
 ) {
+    /** Creates a stream descriptor. Fields omitted by the server stay null. */
+    public constructor(
+        streamIndex: Long, streamType: String, language: String?, compositionId: Long?, ancillaryId: Long?,
+        width: Long?, height: Long?, frameDurationUs: Long?, aspectNumerator: Long?, aspectDenominator: Long?,
+        audioType: Long?, audioVersion: Long?, channelCount: Long?, sampleRateIndex: Long?, rdsUecp: Boolean?,
+        componentTag: Long? = null, subtitlingType: Long? = null, teletextInitialPage: Long? = null,
+        teletextPage: Long? = null, teletextType: Long? = null, receiverMix: Boolean? = null,
+    ) : this(
+        streamIndex, streamType, language, compositionId, ancillaryId, width, height, frameDurationUs,
+        aspectNumerator, aspectDenominator, audioType, audioVersion, channelCount, sampleRateIndex, rdsUecp,
+        componentTag, subtitlingType, teletextInitialPage, teletextPage, teletextType, receiverMix, Unit,
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    public constructor(
+        streamIndex: Long, streamType: String, language: String?, compositionId: Long?, ancillaryId: Long?,
+        width: Long?, height: Long?, frameDurationUs: Long?, aspectNumerator: Long?, aspectDenominator: Long?,
+        audioType: Long?, audioVersion: Long?, channelCount: Long?, sampleRateIndex: Long?, rdsUecp: Boolean?,
+    ) : this(
+        streamIndex, streamType, language, compositionId, ancillaryId, width, height, frameDurationUs,
+        aspectNumerator, aspectDenominator, audioType, audioVersion, channelCount, sampleRateIndex, rdsUecp,
+        null, null, null, null, null, null, Unit,
+    )
+
+    /** Copies this descriptor, preserving all unspecified fields. */
+    public fun copy(
+        streamIndex: Long = this.streamIndex, streamType: String = this.streamType, language: String? = this.language,
+        compositionId: Long? = this.compositionId, ancillaryId: Long? = this.ancillaryId,
+        width: Long? = this.width, height: Long? = this.height, frameDurationUs: Long? = this.frameDurationUs,
+        aspectNumerator: Long? = this.aspectNumerator, aspectDenominator: Long? = this.aspectDenominator,
+        audioType: Long? = this.audioType, audioVersion: Long? = this.audioVersion, channelCount: Long? = this.channelCount,
+        sampleRateIndex: Long? = this.sampleRateIndex, rdsUecp: Boolean? = this.rdsUecp,
+        componentTag: Long? = this.componentTag, subtitlingType: Long? = this.subtitlingType,
+        teletextInitialPage: Long? = this.teletextInitialPage, teletextPage: Long? = this.teletextPage,
+        teletextType: Long? = this.teletextType, receiverMix: Boolean? = this.receiverMix,
+    ): HtspSubscriptionStream = HtspSubscriptionStream(
+        streamIndex, streamType, language, compositionId, ancillaryId, width, height, frameDurationUs,
+        aspectNumerator, aspectDenominator, audioType, audioVersion, channelCount, sampleRateIndex, rdsUecp,
+        componentTag, subtitlingType, teletextInitialPage, teletextPage, teletextType, receiverMix,
+    )
+
+    /** Preserves newer fields when copying from a 1.0 binary. */
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    public fun copy(
+        streamIndex: Long = this.streamIndex, streamType: String = this.streamType, language: String? = this.language,
+        compositionId: Long? = this.compositionId, ancillaryId: Long? = this.ancillaryId,
+        width: Long? = this.width, height: Long? = this.height, frameDurationUs: Long? = this.frameDurationUs,
+        aspectNumerator: Long? = this.aspectNumerator, aspectDenominator: Long? = this.aspectDenominator,
+        audioType: Long? = this.audioType, audioVersion: Long? = this.audioVersion, channelCount: Long? = this.channelCount,
+        sampleRateIndex: Long? = this.sampleRateIndex, rdsUecp: Boolean? = this.rdsUecp,
+    ): HtspSubscriptionStream = copy(
+        streamIndex, streamType, language, compositionId, ancillaryId, width, height, frameDurationUs,
+        aspectNumerator, aspectDenominator, audioType, audioVersion, channelCount, sampleRateIndex, rdsUecp,
+        componentTag, subtitlingType, teletextInitialPage, teletextPage, teletextType, receiverMix,
+    )
+
     init {
         requireU32("streamIndex", streamIndex)
         listOfNotNull(
@@ -150,6 +220,11 @@ public data class HtspSubscriptionStream(
                     audioVersion,
                     channelCount,
                     sampleRateIndex,
+                    componentTag,
+                    subtitlingType,
+                    teletextInitialPage,
+                    teletextPage,
+                    teletextType,
                 ).forEach { requireU32("stream field", it) }
         frameDurationUs?.let { require(it >= 0L) { "frameDurationUs must be non-negative" } }
     }
